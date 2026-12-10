@@ -257,6 +257,9 @@ class SlideHandler(tornado.web.RequestHandler):
 
 
 class IndexHandler(tornado.web.RequestHandler):
+    # Listing pages use relative links ('..', 'subdir/'), which only resolve
+    # correctly when the URL ends in '/', so redirect '/list/foo' to '/list/foo/'.
+    @tornado.web.addslash
     def get(self, dir_path: str):
         directory = root / dir_path
         if not directory.exists():

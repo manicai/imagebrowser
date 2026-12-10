@@ -56,7 +56,7 @@ function prevImage() {
 }
 
 function exit() {
-	document.location = '/list/' + directory;
+	document.location = '/list/' + directory + '/';
 }
 
 var interval = null;
