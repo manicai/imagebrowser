@@ -1,7 +1,7 @@
 $(document).ready(function() {
 
 function getPath(anchor) {
-    var path = '/slide/' + directory + '/' + anchor;
+    var path = slideBase + anchor;
     var width = jQuery(document).width();
     var height = jQuery(document).height();
     return path + '?w=' + width + '&h=' + height;
@@ -56,7 +56,7 @@ function prevImage() {
 }
 
 function exit() {
-	document.location = '/list/' + directory + '/';
+	document.location = listUrl;
 }
 
 var interval = null;

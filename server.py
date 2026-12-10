@@ -257,13 +257,19 @@ class SlideHandler(tornado.web.RequestHandler):
 
 
 class IndexHandler(tornado.web.RequestHandler):
-    # Listing pages use relative links ('..', 'subdir/'), which only resolve
-    # correctly when the URL ends in '/', so redirect '/list/foo' to '/list/foo/'.
-    @tornado.web.addslash
     def get(self, dir_path: str):
         directory = root / dir_path
-        if not directory.exists():
+        if not directory.is_dir():
             self.send_error(404)
+            return
+
+        # Listing pages use relative links ('..', 'subdir/'), which only resolve
+        # correctly when the URL ends in '/', so redirect '/list/foo' to '/list/foo/'.
+        if not self.request.path.endswith('/'):
+            url = self.request.path + '/'
+            if self.request.query:
+                url += '?' + self.request.query
+            self.redirect(url, permanent=True)
             return
 
         images = filter_images(f for f in directory.iterdir() if f.is_file())
@@ -282,12 +288,20 @@ class IndexHandler(tornado.web.RequestHandler):
 
 class SlideshowHandler(tornado.web.RequestHandler):
     def get(self, dir_path: str):
-        directory = pathlib.Path(dir_path)
+        directory = root / dir_path
+        if not directory.is_dir():
+            self.send_error(404)
+            return
 
-        images = filter_images(f for f in (root / directory).iterdir() if f.is_file())
+        # '' for the root, otherwise 'a/b/', so URLs never contain '/./'.
+        rel = pathlib.PurePosixPath(dir_path).as_posix()
+        prefix = '' if rel in ('', '.') else rel.rstrip('/') + '/'
+
+        images = filter_images(f for f in directory.iterdir() if f.is_file())
         self.write(loader.load('slides.html')
                    .generate(imgs=[str(i.name) for i in images],
-                             directory=str(directory)))
+                             list_url='/list/' + prefix,
+                             slide_base='/slide/' + prefix))
 
 
 class MoviePlayerHandler(tornado.web.RequestHandler):

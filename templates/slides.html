@@ -9,7 +9,7 @@
 <script type="text/javascript" src="/static/slides.js"></script>
 </head>
 <body class="slides">
-<a class="pure-button" id="close-button" href="/list/{{directory}}/" aria-label="Close slideshow">
+<a class="pure-button" id="close-button" href="{{ xhtml_escape(list_url) }}" aria-label="Close slideshow">
 <img class="nav-icon" src="/static/icons/close.svg" alt="Close" />
 </a>
 <button class="pure-button" id="back-button" aria-label="Previous image">
@@ -24,7 +24,8 @@
 </button>
 
 <script type="text/javascript">
-var directory = "{{directory}}";
+var listUrl = {{ json_encode(list_url) }};
+var slideBase = {{ json_encode(slide_base) }};
 var images = {{imgs}};
 </script>
 <div class="cache">
